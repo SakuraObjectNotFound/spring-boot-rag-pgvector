@@ -52,6 +52,8 @@ POST /api/ask       -> 问题嵌入 -> topK + 租户过滤 -> 拼提示词 -> �
 - 补分块、去重；换 embedding 模型时重新嵌入。
 - 加限流、内容审核、提示词注入防护、评估。
 - 默认不要记录密钥和完整 prompt。
+- `docker-compose.yml` 里的 `rag` 数据库密码只用于本地 demo；对外暴露前设置
+  `POSTGRES_PASSWORD`。
 
 ## License
 

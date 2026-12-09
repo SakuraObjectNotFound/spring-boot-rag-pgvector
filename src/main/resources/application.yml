@@ -2,7 +2,7 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/rag
     username: rag
-    password: rag
+    password: ${POSTGRES_PASSWORD:rag}
   ai:
     openai:
       api-key: ${OPENAI_API_KEY}

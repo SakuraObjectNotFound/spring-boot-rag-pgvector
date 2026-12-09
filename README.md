@@ -53,6 +53,8 @@ Key files: `VectorStoreConfig`, `IngestionService`, `RagService`, `RagController
 - Add chunking, deduplication, and re-embedding when the embedding model changes.
 - Add rate limits, moderation, prompt-injection defenses, and evaluation.
 - Do not log secrets or full prompts by default.
+- The `rag` database credentials in `docker-compose.yml` are for local demo only; set
+  `POSTGRES_PASSWORD` before exposing the service.
 
 ## License
 
