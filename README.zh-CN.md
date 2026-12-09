@@ -15,17 +15,22 @@
 ```bash
 docker compose up -d
 export OPENAI_API_KEY=sk-...        # Windows PowerShell: $env:OPENAI_API_KEY="sk-..."
+export JWT_ISSUER_URI=https://your-idp.example.com/
+export JWT_AUDIENCE=rag-api
 mvn spring-boot:run
 ```
 
 ## API
+
+身份提供方签发的 access token 需要带有匹配的 audience 和字符串类型 tenant_id claim。按身份提供方文档取得 token，再把值赋给 TOKEN 后调用接口。
 
 入库：
 
 ```bash
 curl -X POST http://localhost:8080/api/documents \
   -H "Content-Type: application/json" \
-  -d '{"chunks":[{"text":"Orders before 2pm ship the same day.","source":"shipping.md","tenantId":"demo"}]}'
+  -H "Authorization: Bearer $TOKEN" \
+  -d '{"chunks":[{"text":"Orders before 2pm ship the same day.","source":"shipping.md"}]}'
 ```
 
 提问：
@@ -33,7 +38,8 @@ curl -X POST http://localhost:8080/api/documents \
 ```bash
 curl -X POST http://localhost:8080/api/ask \
   -H "Content-Type: application/json" \
-  -d '{"question":"When will an order placed at 4pm ship?","tenantId":"demo"}'
+  -H "Authorization: Bearer $TOKEN" \
+  -d '{"question":"When will an order placed at 4pm ship?"}'
 ```
 
 ## 原理
@@ -47,7 +53,9 @@ POST /api/ask       -> 问题嵌入 -> topK + 租户过滤 -> 拼提示词 -> �
 
 ## 上生产前
 
-- `tenantId` 必须来自登录用户，不能信请求体。
+- 配置可信 JWT issuer 和 API audience。issuer 需要在 token 的 tenant_id claim 中写入调用者获准访问的租户。
+- API 从已验证的 claim 读取租户范围，并把该值写入每个入库 chunk 的 metadata。
+- 调用两个接口前先获取 bearer token；请求体只携带问题或文档内容。
 - 用 migration 取代 `initializeSchema(true)`。
 - 补分块、去重；换 embedding 模型时重新嵌入。
 - 加限流、内容审核、提示词注入防护、评估。

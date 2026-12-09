@@ -13,6 +13,13 @@ spring:
       embedding:
         options:
           model: text-embedding-3-small
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${JWT_ISSUER_URI}
+          audiences:
+            - ${JWT_AUDIENCE}
 
 server:
   port: 8080

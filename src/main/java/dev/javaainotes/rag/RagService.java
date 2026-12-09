@@ -7,7 +7,10 @@ import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.ai.vectorstore.filter.FilterExpressionBuilder;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class RagService {
@@ -21,14 +24,18 @@ public class RagService {
   }
 
   public Answer ask(String question, String tenantId) {
-    if (!tenantId.matches("[a-zA-Z0-9_-]+")) {
+    if (tenantId == null || !tenantId.matches("[a-zA-Z0-9_-]{1,64}")) {
       throw new IllegalArgumentException("Invalid tenant id");
     }
+    if (question == null || question.isBlank()) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Question must not be blank");
+    }
 
+    FilterExpressionBuilder filter = new FilterExpressionBuilder();
     SearchRequest request = SearchRequest.builder()
         .query(question)
         .topK(5)
-        .filterExpression("tenantId == '" + tenantId + "'")
+        .filterExpression(filter.eq("tenantId", tenantId).build())
         .build();
 
     List<Document> documents = vectorStore.similaritySearch(request);

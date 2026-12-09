@@ -15,11 +15,11 @@ public class IngestionService {
     this.vectorStore = vectorStore;
   }
 
-  public void ingest(List<ChunkRequest> chunks) {
+  public void ingest(List<ChunkRequest> chunks, String tenantId) {
     List<Document> documents = chunks.stream()
         .map(chunk -> new Document(
             chunk.text(),
-            Map.of("source", chunk.source(), "tenantId", chunk.tenantId())))
+            Map.of("source", chunk.source(), "tenantId", tenantId)))
         .toList();
     vectorStore.add(documents);
   }

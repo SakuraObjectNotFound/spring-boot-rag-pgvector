@@ -16,17 +16,22 @@ Companion article: [Add RAG to an Existing Spring Boot App](https://zhongjiarong
 ```bash
 docker compose up -d
 export OPENAI_API_KEY=sk-...        # Windows PowerShell: $env:OPENAI_API_KEY="sk-..."
+export JWT_ISSUER_URI=https://your-idp.example.com/
+export JWT_AUDIENCE=rag-api
 mvn spring-boot:run
 ```
 
 ## API
+
+The issuer's access token needs the matching audience and a string tenant_id claim. Obtain that token through your identity provider's documented flow, then assign it to TOKEN before sending the requests.
 
 Ingest:
 
 ```bash
 curl -X POST http://localhost:8080/api/documents \
   -H "Content-Type: application/json" \
-  -d '{"chunks":[{"text":"Orders before 2pm ship the same day.","source":"shipping.md","tenantId":"demo"}]}'
+  -H "Authorization: Bearer $TOKEN" \
+  -d '{"chunks":[{"text":"Orders before 2pm ship the same day.","source":"shipping.md"}]}'
 ```
 
 Ask:
@@ -34,7 +39,8 @@ Ask:
 ```bash
 curl -X POST http://localhost:8080/api/ask \
   -H "Content-Type: application/json" \
-  -d '{"question":"When will an order placed at 4pm ship?","tenantId":"demo"}'
+  -H "Authorization: Bearer $TOKEN" \
+  -d '{"question":"When will an order placed at 4pm ship?"}'
 ```
 
 ## How it works
@@ -48,7 +54,9 @@ Key files: `VectorStoreConfig`, `IngestionService`, `RagService`, `RagController
 
 ## Production checklist
 
-- Authorize `tenantId` from the authenticated user, not the request body.
+- Configure a trusted JWT issuer and API audience. The issuer must put the caller's authorized tenant in the tenant_id claim.
+- The API derives tenant scope from the verified claim and assigns it to every ingested chunk.
+- Issue a bearer token before calling either endpoint; the request body carries no tenant identity.
 - Replace `initializeSchema(true)` with a migration.
 - Add chunking, deduplication, and re-embedding when the embedding model changes.
 - Add rate limits, moderation, prompt-injection defenses, and evaluation.
