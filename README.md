@@ -3,7 +3,7 @@
 Minimal **Spring Boot + Spring AI + pgvector** RAG example: ingest text, embed it, and answer
 questions using only retrieved context.
 
-Companion article: [Add RAG to an Existing Spring Boot App](https://zhongjiarong.eu.cc/blog/spring-ai-rag-existing-spring-boot/) · 中文说明: [README.zh-CN.md](README.zh-CN.md)
+Companion article: [Add RAG to an Existing Spring Boot App](https://sakura-site-5it.pages.dev/blog/spring-ai-rag-existing-spring-boot/) · 中文说明: [README.zh-CN.md](README.zh-CN.md)
 
 ## Stack
 
