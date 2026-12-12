@@ -3,7 +3,7 @@
 Minimal **Spring Boot + Spring AI + pgvector** RAG example: ingest text, embed it, and answer
 questions using only retrieved context.
 
-Companion article: [Add RAG to an Existing Spring Boot App](https://sakura-site.objectnotfound6.workers.dev/blog/spring-ai-rag-existing-spring-boot/) · 中文说明: [README.zh-CN.md](README.zh-CN.md)
+Companion article: [Add RAG to an Existing Spring Boot App](https://zhongjiarong.eu.cc/blog/spring-ai-rag-existing-spring-boot/) · 中文说明: [README.zh-CN.md](README.zh-CN.md)
 
 ## Stack
 
@@ -50,7 +50,12 @@ POST /api/documents -> embed chunks -> pgvector
 POST /api/ask       -> embed question -> topK + tenant filter -> prompt -> answer + sources
 ```
 
-Key files: `VectorStoreConfig`, `IngestionService`, `RagService`, `RagController`.
+- [SecurityConfig](src/main/java/dev/javaainotes/rag/SecurityConfig.java) — Validates bearer tokens.
+- [TenantIdentity](src/main/java/dev/javaainotes/rag/TenantIdentity.java) — Reads tenant identity from the token.
+- [IngestionService](src/main/java/dev/javaainotes/rag/IngestionService.java) — Attaches tenant and source metadata to each chunk.
+- [RagService](src/main/java/dev/javaainotes/rag/RagService.java) — Retrieves up to five chunks from the same tenant and returns the answer with distinct source names.
+- [RagController](src/main/java/dev/javaainotes/rag/RagController.java) — Defines both HTTP endpoints and their request and response records.
+- [VectorStoreConfig](src/main/java/dev/javaainotes/rag/VectorStoreConfig.java) — Configures the pgvector store.
 
 ## Production checklist
 

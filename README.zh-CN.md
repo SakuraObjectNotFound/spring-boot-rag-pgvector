@@ -2,7 +2,7 @@
 
 最小可运行的 **Spring Boot + Spring AI + pgvector** RAG 示例：文本入库、向量化，回答时只使用检索到的上下文。
 
-配套文章：[用 Spring AI 给现有 Spring Boot 服务加上 RAG](https://sakura-site.objectnotfound6.workers.dev/zh/blog/spring-ai-rag-existing-spring-boot/) · English: [README.md](README.md)
+配套文章：[用 Spring AI 给现有 Spring Boot 服务加上 RAG](https://zhongjiarong.eu.cc/zh/blog/spring-ai-rag-existing-spring-boot/) · English: [README.md](README.md)
 
 ## 技术栈
 
@@ -49,7 +49,12 @@ POST /api/documents -> 分块嵌入 -> pgvector
 POST /api/ask       -> 问题嵌入 -> topK + 租户过滤 -> 拼提示词 -> 回答 + 来源
 ```
 
-关键文件：`VectorStoreConfig`、`IngestionService`、`RagService`、`RagController`。
+- [SecurityConfig](src/main/java/dev/javaainotes/rag/SecurityConfig.java) — 校验访问令牌。
+- [TenantIdentity](src/main/java/dev/javaainotes/rag/TenantIdentity.java) — 从令牌读取租户标识。
+- [IngestionService](src/main/java/dev/javaainotes/rag/IngestionService.java) — 为每段文本写入租户和来源。
+- [RagService](src/main/java/dev/javaainotes/rag/RagService.java) — 在同一租户内检索最多五段文本，返回回答和去重后的来源。
+- [RagController](src/main/java/dev/javaainotes/rag/RagController.java) — 定义两个 HTTP 接口和请求、响应字段。
+- [VectorStoreConfig](src/main/java/dev/javaainotes/rag/VectorStoreConfig.java) — 配置 pgvector 向量存储。
 
 ## 上生产前
 
