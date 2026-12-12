@@ -2,7 +2,7 @@
 
 最小可运行的 **Spring Boot + Spring AI + pgvector** RAG 示例：文本入库、向量化，回答时只使用检索到的上下文。
 
-配套文章：[用 Spring AI 给现有 Spring Boot 服务加上 RAG](https://zhongjiarong.eu.cc/zh/blog/spring-ai-rag-existing-spring-boot/) · English: [README.md](README.md)
+配套文章：[用 Spring AI 给现有 Spring Boot 服务加上 RAG](https://objectnotfound.top/zh/blog/spring-ai-rag-existing-spring-boot/) · English: [README.md](README.md)
 
 ## 技术栈
 
